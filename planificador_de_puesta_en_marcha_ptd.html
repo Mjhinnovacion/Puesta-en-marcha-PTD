@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentora PTD - Guía de Puesta en Marcha</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col relative">
+
+    <!-- Header / Navbar -->
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 p-2.5 rounded-xl shadow-lg shadow-indigo-500/30">
+                    <i data-lucide="rocket" class="w-6 h-6 text-white animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">Mentora PTD</h1>
+                    <p class="text-xs text-indigo-200">Guía de Puesta en Marcha para Pymes y Autónomos</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button onclick="generateShareLink()" class="flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold px-3.5 py-1.5 rounded-lg text-sm transition-all shadow-md shadow-emerald-500/10">
+                    <i data-lucide="share-2" class="w-4 h-4"></i> Compartir Plan
+                </button>
+                <button onclick="exportData()" class="flex items-center gap-2 bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/30 text-indigo-200 px-3 py-1.5 rounded-lg text-sm transition-all">
+                    <i data-lucide="download" class="w-4 h-4"></i> Guardar Copia
+                </button>
+                <button onclick="importDataClick()" class="flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-sm transition-all">
+                    <i data-lucide="upload" class="w-4 h-4"></i> Cargar Copia
+                </button>
+                <input type="file" id="importFile" class="hidden" onchange="importData(event)">
+                <button onclick="window.print()" class="flex items-center gap-2 bg-white text-slate-900 hover:bg-slate-100 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all shadow-sm">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Imprimir Plan
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-6">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full lg:w-64 shrink-0 flex flex-col gap-4">
+            <!-- Business Info Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <div class="flex items-center gap-2 mb-3">
+                    <i data-lucide="building-2" class="w-5 h-5 text-indigo-600"></i>
+                    <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wider">Mi Empresa</h3>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Nombre Comercial</label>
+                        <input type="text" id="comp-name" placeholder="Ej. Mi Negocio" oninput="saveCompanyInfo()" class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Sector de Actividad</label>
+                        <input type="text" id="comp-sector" placeholder="Ej. Comercio Minorista" oninput="saveCompanyInfo()" class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500 transition-all">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Navigation Links -->
+            <nav class="bg-white rounded-2xl p-2 shadow-sm border border-slate-100 flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible gap-1 custom-scrollbar">
+                <button onclick="switchTab('roadmap')" id="btn-tab-roadmap" class="tab-btn w-full flex items-center justify-start gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-indigo-600 bg-indigo-50">
+                    <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i> Roadmap Semanal
+                </button>
+                <button onclick="switchTab('quickwins')" id="btn-tab-quickwins" class="tab-btn w-full flex items-center justify-start gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50">
+                    <i data-lucide="zap" class="w-4 h-4 shrink-0"></i> Matriz Quick-Wins
+                </button>
+                <button onclick="switchTab('objectives')" id="btn-tab-objectives" class="tab-btn w-full flex items-center justify-start gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50">
+                    <i data-lucide="target" class="w-4 h-4 shrink-0"></i> Objetivos & KPIs
+                </button>
+                <button onclick="switchTab('prompts')" id="btn-tab-prompts" class="tab-btn w-full flex items-center justify-start gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50">
+                    <i data-lucide="message-square-code" class="w-4 h-4 shrink-0"></i> Prompts Estratégicos
+                </button>
+            </nav>
+
+            <!-- Mentora Box Banner -->
+            <div class="bg-gradient-to-br from-indigo-900 to-indigo-950 text-indigo-100 rounded-2xl p-4 shadow-md border border-indigo-800 relative overflow-hidden hidden lg:block">
+                <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-indigo-700/20 rounded-full blur-xl"></div>
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="bg-indigo-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Soporte PTD</span>
+                </div>
+                <p class="text-xs text-indigo-200 leading-relaxed mb-3">Sigue los pasos indicados cada semana para asegurar una puesta en marcha real de tu digitalización.</p>
+                <div class="text-[11px] text-indigo-300 font-medium border-t border-indigo-800/60 pt-2.5">
+                    Docente: María José Huerta
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <section class="flex-grow flex flex-col gap-6">
+
+            <!-- Progress Card -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                            Progreso de Implementación PTD
+                        </h2>
+                        <p class="text-xs text-slate-500">Completa las tareas recomendadas para avanzar en tu digitalización</p>
+                    </div>
+                    <span id="progress-percentage" class="bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200/50">0% Completado</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-500 h-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- TAB: ROADMAP SEMANAL -->
+            <div id="tab-roadmap" class="tab-content flex flex-col gap-6">
+                <!-- Timeline Slider/Buttons -->
+                <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100">
+                    <div class="flex items-center gap-2 mb-3 px-2">
+                        <i data-lucide="history" class="w-4 h-4 text-slate-400"></i>
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Cronograma del Plan (12 Semanas)</span>
+                    </div>
+                    <div class="flex gap-2 overflow-x-auto pb-2 custom-scrollbar snap-x">
+                        <!-- Generar 12 semanas -->
+                        <script>
+                            const phases = [
+                                { label: "Fase 1: Preparación", color: "indigo" },
+                                { label: "Fase 2: Cliente", color: "emerald" },
+                                { label: "Fase 3: Oferta", color: "amber" },
+                                { label: "Fase 4: Tecnología", color: "sky" },
+                                { label: "Fase 5: Captación", color: "rose" },
+                                { label: "Fase 6: Consolidación", color: "violet" }
+                            ];
+                            for (let i = 1; i <= 12; i++) {
+                                let phaseIdx = Math.floor((i-1)/2);
+                                document.write(`
+                                    <button onclick="selectWeek(${i})" id="btn-week-${i}" class="week-btn snap-center shrink-0 flex flex-col items-center justify-center p-3 rounded-xl border border-slate-150 w-24 transition-all duration-200 cursor-pointer ${i === 1 ? 'bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'bg-white hover:bg-slate-50 text-slate-700' }">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider opacity-80">Semana</span>
+                                        <span class="text-xl font-extrabold">${i}</span>
+                                        <span class="text-[8px] font-semibold text-center mt-1 truncate w-full ${i === 1 ? 'text-indigo-100' : 'text-slate-400'}">${phases[phaseIdx].label.split(':')[1]}</span>
+                                    </button>
+                                `);
+                            }
+                        </script>
+                    </div>
+                </div>
+
+                <!-- Active Week Details Card -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Left: Tasks Checklist (2/3 width on large screens) -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col gap-4">
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                <i data-lucide="check-square" class="w-5 h-5 text-indigo-600"></i>
+                                Tareas para la <span id="active-week-title">Semana 1</span>
+                            </h3>
+                            <span id="active-phase-tag" class="bg-indigo-50 text-indigo-700 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md">Fase 1: Preparación</span>
+                        </div>
+                        
+                        <!-- Checklist Tasks Injector -->
+                        <div id="checklist-container" class="space-y-3.5">
+                            <!-- Tasks will be injected dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Right: Mentora's Tip & Direct Resources (1/3 width) -->
+                    <div class="flex flex-col gap-6">
+                        <!-- Tip Box -->
+                        <div class="bg-gradient-to-br from-indigo-50 to-indigo-100/50 rounded-2xl p-5 shadow-sm border border-indigo-100 relative">
+                            <div class="flex items-center gap-2.5 mb-3">
+                                <div class="bg-indigo-600/10 p-1.5 rounded-lg text-indigo-700">
+                                    <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                                </div>
+                                <h4 class="font-bold text-indigo-950 text-sm">Consejo de la Mentora PTD</h4>
+                            </div>
+                            <p id="mentora-tip-text" class="text-xs text-indigo-900 leading-relaxed italic">
+                                "Constituir el equipo de cambio digital de tu pyme es el primer paso real. Asegúrate de que todos entiendan los objetivos."
+                            </p>
+                        </div>
+
+                        <!-- Mini Resources Tool -->
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col gap-4">
+                            <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                                <i data-lucide="library" class="w-4 h-4 text-indigo-600"></i>
+                                Conceptos Clave
+                            </h4>
+                            <div id="active-resources-container" class="space-y-3">
+                                <!-- Resources list will be updated based on the week -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: QUICK-WINS MATRIX -->
+            <div id="tab-quickwins" class="tab-content hidden flex flex-col gap-6">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <h2 class="text-lg font-extrabold text-slate-900 mb-2 flex items-center gap-2">
+                        <i data-lucide="zap" class="w-5 h-5 text-amber-500"></i>
+                        Matriz de Priorización de Iniciativas (Quick-Wins)
+                    </h2>
+                    <p class="text-xs text-slate-500 max-w-3xl mb-6">
+                        Las iniciativas "Quick-Wins" (Victorias Rápidas) son aquéllas que tienen un **Alto Impacto** y un **Bajo Esfuerzo o Coste** para implementarse rápidamente sin saturar los recursos de tu negocio. Utiliza esta matriz para registrarlas y priorizarlas.
+                    </p>
+
+                    <!-- Add Quick-Win Form -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/60 mb-6 flex flex-col md:flex-row gap-3 items-end">
+                        <div class="flex-grow grid grid-cols-1 md:grid-cols-3 gap-3 w-full text-sm">
+                            <div class="md:col-span-1">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Iniciativa / Acción</label>
+                                <input type="text" id="qw-text" placeholder="Ej. Configurar Bizum en TPV" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Impacto Esperado</label>
+                                <select id="qw-impact" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500">
+                                    <option value="Alto">Alto Impacto</option>
+                                    <option value="Bajo">Bajo Impacto</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Esfuerzo / Coste</label>
+                                <select id="qw-effort" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500">
+                                    <option value="Bajo">Bajo Esfuerzo / Coste (¡Quick-Win!)</option>
+                                    <option value="Alto">Alto Esfuerzo / Coste</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="addQuickWin()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-4 py-2 rounded-lg transition-all flex items-center gap-1 shrink-0 w-full md:w-auto justify-center">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Añadir
+                        </button>
+                    </div>
+
+                    <!-- 2x2 Matrix Visualizer -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Quadrant: High Impact / Low Effort (QUICK-WINS) -->
+                        <div class="bg-emerald-50/50 border border-emerald-200/50 rounded-xl p-4 flex flex-col min-h-[180px]">
+                            <div class="flex items-center justify-between border-b border-emerald-200/60 pb-2 mb-3">
+                                <h4 class="font-bold text-emerald-900 text-sm flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    1. ¡QUICK-WINS! (Alto Impacto / Bajo Esfuerzo)
+                                </h4>
+                                <span class="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-md">Máxima Prioridad</span>
+                            </div>
+                            <ul id="qw-quadrant-1" class="space-y-2 flex-grow">
+                                <!-- list elements with actions -->
+                            </ul>
+                        </div>
+
+                        <!-- Quadrant: High Impact / High Effort -->
+                        <div class="bg-blue-50/50 border border-blue-200/50 rounded-xl p-4 flex flex-col min-h-[180px]">
+                            <div class="flex items-center justify-between border-b border-blue-200/60 pb-2 mb-3">
+                                <h4 class="font-bold text-blue-900 text-sm flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 bg-blue-500 rounded-full"></span>
+                                    2. Proyectos Estratégicos (Alto Impacto / Alto Esfuerzo)
+                                </h4>
+                                <span class="bg-blue-100 text-blue-800 text-[9px] font-bold px-2 py-0.5 rounded-md">Planificar</span>
+                            </div>
+                            <ul id="qw-quadrant-2" class="space-y-2 flex-grow">
+                                <!-- list elements with actions -->
+                            </ul>
+                        </div>
+
+                        <!-- Quadrant: Low Impact / Low Effort -->
+                        <div class="bg-amber-50/50 border border-amber-200/50 rounded-xl p-4 flex flex-col min-h-[180px]">
+                            <div class="flex items-center justify-between border-b border-amber-200/60 pb-2 mb-3">
+                                <h4 class="font-bold text-amber-900 text-sm flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 bg-amber-500 rounded-full"></span>
+                                    3. Tareas Menores (Bajo Impacto / Bajo Esfuerzo)
+                                </h4>
+                                <span class="bg-amber-100 text-amber-800 text-[9px] font-bold px-2 py-0.5 rounded-md">Delegar / Posponer</span>
+                            </div>
+                            <ul id="qw-quadrant-3" class="space-y-2 flex-grow">
+                                <!-- list elements with actions -->
+                            </ul>
+                        </div>
+
+                        <!-- Quadrant: Low Impact / High Effort -->
+                        <div class="bg-slate-100/50 border border-slate-200 rounded-xl p-4 flex flex-col min-h-[180px]">
+                            <div class="flex items-center justify-between border-b border-slate-300 pb-2 mb-3">
+                                <h4 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 bg-slate-400 rounded-full"></span>
+                                    4. Descartar (Bajo Impacto / Alto Esfuerzo)
+                                </h4>
+                                <span class="bg-slate-200 text-slate-700 text-[9px] font-bold px-2 py-0.5 rounded-md">Evitar</span>
+                            </div>
+                            <ul id="qw-quadrant-4" class="space-y-2 flex-grow">
+                                <!-- list elements with actions -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: OBJECTIVES & KPIS -->
+            <div id="tab-objectives" class="tab-content hidden flex flex-col gap-6">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <h2 class="text-lg font-extrabold text-slate-900 mb-2 flex items-center gap-2">
+                        <i data-lucide="target" class="w-5 h-5 text-indigo-600"></i>
+                        Mis Objetivos SMART y KPIs de Control
+                    </h2>
+                    <p class="text-xs text-slate-500 max-w-3xl mb-6">
+                        Define los objetivos de tu transformación digital de forma que sean **SMART** (Específicos, Medibles, Alcanzables, Relevantes y Temporales). Asocia cada uno a un **KPI** para medir con exactitud su avance.
+                    </p>
+
+                    <!-- Add Objective Form -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/60 mb-6">
+                        <h4 class="font-bold text-xs text-slate-600 mb-3 uppercase tracking-wider">Añadir Nuevo Objetivo</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Descripción del Objetivo (SMART)</label>
+                                <input type="text" id="obj-text" placeholder="Ej. Aumentar un 15% las ventas online de la categoría Hogar en 3 meses" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">KPI / Métrica de Medición</label>
+                                <input type="text" id="obj-kpi" placeholder="Ej. Facturación total e-commerce de la sección Hogar" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button onclick="addObjective()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-4 py-2 rounded-lg transition-all flex items-center gap-1">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Crear Objetivo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Objectives List -->
+                    <div class="space-y-3" id="objectives-list-container">
+                        <!-- Objectives dynamically managed here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: PROMPTS ESTRATÉGICOS -->
+            <div id="tab-prompts" class="tab-content hidden flex flex-col gap-6">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <h2 class="text-lg font-extrabold text-slate-900 mb-2 flex items-center gap-2">
+                        <i data-lucide="message-square-code" class="w-5 h-5 text-indigo-600"></i>
+                        Biblioteca de Prompts para Inteligencia Artificial (IAs)
+                    </h2>
+                    <p class="text-xs text-slate-500 max-w-3xl mb-6">
+                        Utiliza estos prompts creados para obtener respuestas adaptadas de forma exacta a tu negocio. Copia el prompt deseado, sustituye los corchetes <code class="bg-slate-100 px-1 py-0.5 text-indigo-600 font-mono rounded">[ ]</code> con tus datos reales y pégalo en tu IA preferida (ChatGPT, Gemini, Copilot).
+                    </p>
+
+                    <div class="space-y-6">
+                        <!-- Prompt 1 -->
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/60 flex flex-col gap-3">
+                            <div class="flex justify-between items-center border-b border-slate-200/60 pb-2">
+                                <h4 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                                    <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-[10px] font-bold">Módulo 1</span>
+                                    Prompt de Misión, Visión y DAFO/PESTEL
+                                </h4>
+                                <button onclick="copyPrompt('prompt-text-1')" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold flex items-center gap-1 transition-all">
+                                    <i data-lucide="copy" class="w-4 h-4"></i> Copiar Prompt
+                                </button>
+                            </div>
+                            <pre id="prompt-text-1" class="text-xs text-slate-600 bg-slate-900 text-slate-200 p-3 rounded-lg overflow-x-auto whitespace-pre-wrap font-mono leading-relaxed select-all">Eres un experto en investigación de mercados y estrategia de desarrollo de negocio para autónomos y PYMES. 
+Ayúdame a definir la misión y visión de [Nombre de mi Empresa] en el sector [Indica tu Sector]. Operamos en la localización [Indica Localización] con productos de [Indica tus productos/servicios principales] enfocados en clientes [Describe brevemente a tu cliente ideal].
+
+Quiero que la misión se redacte en un solo párrafo, que sea inspiracional para todo el equipo y debe responder a: ¿qué hacemos?, ¿por qué lo hacemos? y ¿para quién lo hacemos?, reflejando el proceso de transformación digital en el que nos encontramos y diferenciándonos de la competencia. Evita los clichés.
+
+Una vez definida la misión, vamos a definir la visión a 3 años considerando la fecha actual. Dame dos propuestas sencillas, realistas e inspiradoras: una más ambiciosa y otra más conservadora.
+
+A continuación, a partir de mis principales fortalezas: [Indica tus 2 principales fortalezas] y mis debilidades: [Indica tus 2 debilidades], ayúdame a crear mi matriz DAFO y un análisis PESTEL que analice el entorno actual.</pre>
+                        </div>
+
+                        <!-- Prompt 2 -->
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/60 flex flex-col gap-3">
+                            <div class="flex justify-between items-center border-b border-slate-200/60 pb-2">
+                                <h4 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                                    <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-[10px] font-bold">Módulo 2</span>
+                                    Prompt de Redefinición de Oferta (Efecto Iceberg)
+                                </h4>
+                                <button onclick="copyPrompt('prompt-text-2')" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold flex items-center gap-1 transition-all">
+                                    <i data-lucide="copy" class="w-4 h-4"></i> Copiar Prompt
+                                </button>
+                            </div>
+                            <pre id="prompt-text-2" class="text-xs text-slate-600 bg-slate-900 text-slate-200 p-3 rounded-lg overflow-x-auto whitespace-pre-wrap font-mono leading-relaxed select-all">Ayúdame a redefinir los productos/servicios de mi empresa que comercializamos. Nos dedicamos a [Explica tu actividad] y vendemos [Detalla al máximo tus productos/servicios, web o categorías].
+Analiza este catálogo y facilita dos redefiniciones bajo el enfoque de Experiencia de Cliente:
+
+Primera redefinición: Transforma cada producto/servicio desde la perspectiva de las necesidades funcionales y prácticas que cubre en tus clientes (beneficios tangibles, problemas que resuelve, resultados concretos que obtiene el cliente).
+
+Segunda redefinición: Reinterpretar cada producto/servicio desde la dimensión emocional, identificando las necesidades psicológicas profundas, aspiraciones, miedos, deseos y motivaciones ocultas que satisface, aplicando la teoría del Iceberg del consumidor.</pre>
+                        </div>
+
+                        <!-- Prompt 3 -->
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/60 flex flex-col gap-3">
+                            <div class="flex justify-between items-center border-b border-slate-200/60 pb-2">
+                                <h4 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                                    <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-[10px] font-bold">Módulo 2</span>
+                                    Prompt de Segmentación y Comportamiento Híbrido
+                                </h4>
+                                <button onclick="copyPrompt('prompt-text-3')" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold flex items-center gap-1 transition-all">
+                                    <i data-lucide="copy" class="w-4 h-4"></i> Copiar Prompt
+                                </button>
+                            </div>
+                            <pre id="prompt-text-3" class="text-xs text-slate-600 bg-slate-900 text-slate-200 p-3 rounded-lg overflow-x-auto whitespace-pre-wrap font-mono leading-relaxed select-all">Actúa como un experto en marketing digital y comportamiento del cliente. Quiero que me ayudes a segmentar a mis clientes en grupos útiles para mis estrategias comerciales y clasificar su comportamiento híbrido (online/offline).
+Información de mi empresa: [Indica tu Sector, tipo de cliente B2B/B2C, canales de venta y ubicación].
+
+Por favor, realiza lo siguiente:
+1. Divide a mi público en un máximo de 3-4 segmentos específicos combinando variables demográficas y psicográficas.
+2. Identifica si mis clientes se comportan bajo patrones:
+   - ROPO (Research Online, Purchase Offline)
+   - RTB (Research Offline, Buy Online)
+   - Showroomer
+   - Webroomer
+3. Ofrece 2 recomendaciones tecnológicas específicas para adaptar la experiencia de cada segmento de cliente según su comportamiento en el proceso de decisión.</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Custom Modal Dialog (Safe replacement for Native Alert / Confirm) -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl max-w-lg w-full mx-4 p-6 shadow-2xl border border-slate-100 transform scale-95 transition-transform duration-300" id="modal-card">
+            <div class="flex items-start gap-4 mb-4">
+                <div id="modal-icon-container" class="p-2.5 rounded-xl shrink-0">
+                    <!-- Icon Injected Here -->
+                </div>
+                <div class="flex-grow">
+                    <h3 class="font-extrabold text-slate-900 text-base" id="modal-title">Título del Diálogo</h3>
+                    <p class="text-xs text-slate-500 mt-0.5" id="modal-subtitle">Subtítulo secundario</p>
+                </div>
+            </div>
+            <div class="text-sm text-slate-600 mb-6 space-y-2 border-y border-slate-100 py-4 max-h-[60vh] overflow-y-auto" id="modal-body">
+                <!-- Message Injected Here -->
+            </div>
+            <div class="flex justify-end gap-2.5" id="modal-footer">
+                <!-- Buttons Injected Here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Floating Alert Containers -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200/80 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center sm:flex sm:justify-between sm:items-center">
+            <p class="text-xs text-slate-500">Planificador de Puesta en Marcha PTD &copy; 2026. Todos los derechos reservados.</p>
+            <p class="text-xs text-indigo-600 font-medium mt-2 sm:mt-0">Proyecto enmarcado en el programa de consultoría "Mentora PTD" - María José Huerta</p>
+        </div>
+    </footer>
+
+    <!-- App Logic Script -->
+    <script>
+        // Weekly Data (Tasks, Phase, Tips, Resources)
+        const weeklyData = {
+            1: {
+                phase: "Fase 1: Preparación",
+                title: "Semana 1: Constitución del Equipo Líder",
+                tip: "Constituir el equipo de cambio digital de tu pyme es el primer paso real. Asegúrate de que todos entiendan los objetivos comunes y se definan los roles de cada integrante.",
+                tasks: [
+                    { id: "s1-t1", text: "Definir quiénes serán los impulsores clave del cambio tecnológico en el negocio." },
+                    { id: "s1-t2", text: "Revisar la Misión y Visión empresarial bajo un enfoque digital de cara a los próximos 3 años." },
+                    { id: "s1-t3", text: "Establecer la primera reunión de alineación con el equipo líder para acordar metodologías de trabajo." }
+                ],
+                resources: [
+                    { label: "Misión Digital", desc: "El propósito de tu empresa integrando tecnología" },
+                    { label: "Equipo Líder", desc: "Los impulsores internos de la transformación" }
+                ]
+            },
+            2: {
+                phase: "Fase 1: Preparación",
+                title: "Semana 2: Diagnóstico y Reflexión Estratégica",
+                tip: "Haz un diagnóstico sincero y sin miedos de tu madurez digital. No busques excusas, identifica los verdaderos 'cuellos de botella' operativos.",
+                tasks: [
+                    { id: "s2-t1", text: "Realizar el Autodiagnóstico de Madurez Digital oficial de Acelera Pyme." },
+                    { id: "s2-t2", text: "Identificar los principales puntos de fricción o procesos que más tiempo roban al día." },
+                    { id: "s2-t3", text: "Estudiar el nivel de adopción tecnológica de las 3 empresas de referencia del sector (Vigilancia tecnológica)." }
+                ],
+                resources: [
+                    { label: "Autodiagnóstico Pyme", desc: "Test oficial para evaluar tu madurez digital" },
+                    { label: "Vigilancia Tecnológica", desc: "Estudiar la competencia y su uso de software" }
+                ]
+            },
+            3: {
+                phase: "Fase 2: Cliente",
+                title: "Semana 3: Entendiendo al Cliente Ideal",
+                tip: "La teoría del Iceberg nos enseña que detrás del precio o la calidad hay motivaciones emocionales más profundas. Utiliza el Mapa de Empatía para destapar los verdaderos deseos de tu cliente.",
+                tasks: [
+                    { id: "s3-t1", text: "Completar la ficha del Buyer Persona (perfil de cliente ideal) estructurando sus objetivos y frustraciones." },
+                    { id: "s3-t2", text: "Elaborar el Mapa de Empatía para entender qué piensa, siente, oye y dice el cliente." },
+                    { id: "s3-t3", text: "Identificar si tus clientes operan de manera híbrida o si se adaptan a patrones como ROPO o Webroomer." }
+                ],
+                resources: [
+                    { label: "Buyer Persona", desc: "Representación semificticia de tu cliente ideal" },
+                    { label: "Mapa de Empatía", desc: "Comprender la dimensión emocional del consumidor" }
+                ]
+            },
+            4: {
+                phase: "Fase 2: Cliente",
+                title: "Semana 4: Diseño del Mapa de Experiencia",
+                tip: "Dibuja cada punto de contacto de tu cliente de inicio a fin. Los 'momentos wow' son aquéllos donde excedes sus expectativas y garantizas su recomendación.",
+                tasks: [
+                    { id: "s4-t1", text: "Diseñar el Mapa de Experiencia de Cliente (Customer Journey Map) en sus 5 etapas principales." },
+                    { id: "s4-t2", text: "Identificar los puntos de contacto críticos (touchpoints) donde se produce fricción o retraso." },
+                    { id: "s4-t3", text: "Definir al menos una acción 'WOW' para sorprender positivamente al cliente durante su proceso de decisión." }
+                ],
+                resources: [
+                    { label: "Customer Journey Map", desc: "Representación visual del viaje del cliente con tu marca" },
+                    { label: "Touchpoints", desc: "Los canales y momentos en que interactúas con él" }
+                ]
+            },
+            5: {
+                phase: "Fase 3: Oferta",
+                title: "Semana 5: Definición del Modelo de Negocio",
+                tip: "El lienzo de modelo de negocio te da una visión holística. No intentes abarcar a todos con la misma propuesta de valor.",
+                tasks: [
+                    { id: "s5-t1", text: "Completar los 9 bloques del Canvas de Modelo de Negocio (Business Model Canvas)." },
+                    { id: "s5-t2", text: "Redefinir la Propuesta Única de Valor (PUV) en un máximo de 3 líneas claras." },
+                    { id: "s5-t3", text: "Evaluar opciones de nuevos modelos digitales (ej. suscripciones, marketplaces o diversificación)." }
+                ],
+                resources: [
+                    { label: "Business Model Canvas", desc: "Los 9 bloques clave que crean y capturan valor" },
+                    { label: "Propuesta de Valor (PUV)", desc: "Por qué elegirte a ti y no a tu competencia" }
+                ]
+            },
+            6: {
+                phase: "Fase 3: Oferta",
+                title: "Semana 6: Automatización de Canales Iniciales",
+                tip: "WhatsApp Business es hoy la herramienta de comunicación con mayor alcance para una micropyme. Estructura un catálogo profesional y respuestas automáticas.",
+                tasks: [
+                    { id: "s6-t1", text: "Configurar la cuenta de WhatsApp Business del negocio y completar el catálogo de productos/servicios." },
+                    { id: "s6-t2", text: "Activar los mensajes automáticos de bienvenida y ausencia para mantener la inmediatez." },
+                    { id: "s6-t3", text: "Integrar el enlace a WhatsApp en la web, perfiles sociales y cartelería del local." }
+                ],
+                resources: [
+                    { label: "WhatsApp Business", desc: "La app reina de la atención directa y ágil" },
+                    { label: "Mensajes Automáticos", desc: "Atiende de forma automática 24/7" }
+                ]
+            },
+            7: {
+                phase: "Fase 4: Tecnología",
+                title: "Semana 7: Habilitando Soluciones de Negocio",
+                tip: "Un CRM centraliza los datos para tomar decisiones estratégicas. Elige opciones sencillas y scalables (como HubSpot o Zoho Bigin) que crezcan con tu negocio.",
+                tasks: [
+                    { id: "s7-t1", text: "Seleccionar y dar de alta el CRM idóneo para gestionar las relaciones de tus clientes." },
+                    { id: "s7-t2", text: "Diseñar los campos esenciales en el CRM para segmentar a los clientes según el comportamiento estudiado." },
+                    { id: "s7-t3", text: "Estructurar las pautas del enrutamiento de transacciones o el flujo de respuesta del equipo comercial." }
+                ],
+                resources: [
+                    { label: "CRM (Gestión de Clientes)", desc: "Sistemas para centralizar y segmentar la base de datos" },
+                    { label: "HubSpot / Zoho", desc: "Herramientas recomendadas por su facilidad inicial" }
+                ]
+            },
+            8: {
+                phase: "Fase 4: Tecnología",
+                title: "Semana 8: Métodos de Pago y Optimización GEO",
+                tip: "El momento de pago es un punto de dolor crítico. Utiliza Bizum o financiamiento aplazado inmediato para reducir la fricción en ventas altas.",
+                tasks: [
+                    { id: "s8-t1", text: "Implementar métodos de cobro rápidos como Bizum presencial o Tap to Pay en el móvil." },
+                    { id: "s8-t2", text: "Evaluar opciones de pago aplazado (BNPL - Aplazame, Klarna) si vendes productos/servicios de importe elevado." },
+                    { id: "s8-t3", text: "Adaptar el contenido web para las búsquedas basadas en IA (posicionamiento GEO o 'overviews')." }
+                ],
+                resources: [
+                    { label: "Bizum Comercial", desc: "Agiliza el cobro de compras en presencial u online" },
+                    { label: "Optimización GEO", desc: "Estrategias para aparecer en respuestas de IAs" }
+                ]
+            },
+            9: {
+                phase: "Fase 5: Captación",
+                title: "Semana 9: Inbound Marketing y Captación de Leads",
+                tip: "Un lead es un cliente potencial que te deja sus datos. Elige un 'Lead Magnet' (guía gratuita, diagnóstico, descuento) que ofrezca valor real.",
+                tasks: [
+                    { id: "s9-t1", text: "Diseñar un 'Lead Magnet' atractivo que resuelva una duda o problema específico del Buyer Persona." },
+                    { id: "s9-t2", text: "Crear una Landing Page (página de aterrizaje) sencilla utilizando Canva o MDirector para captar los datos de contacto." },
+                    { id: "s9-t3", text: "Vincular el formulario de registro con tu base de datos o CRM para automatizar el correo de bienvenida." }
+                ],
+                resources: [
+                    { label: "Inbound Marketing", desc: "Estrategia para atraer clientes aportando valor real" },
+                    { label: "Lead Magnet", desc: "El incentivo a cambio de los datos del cliente" }
+                ]
+            },
+            10: {
+                phase: "Fase 5: Captación",
+                title: "Semana 10: Estrategia de Video Marketing",
+                tip: "En el móvil mandan los primeros 3 segundos. Produce vídeos sencillos con subtítulos para llegar a un público masivo sin inversión publicitaria.",
+                tasks: [
+                    { id: "s10-t1", text: "Definir los temas para 3 vídeos cortos explicativos de tu producto o servicio estrella." },
+                    { id: "s10-t2", text: "Grabar los vídeos en formato vertical (9:16) asegurando un gancho potente en los primeros 3 segundos." },
+                    { id: "s10-t3", text: "Editar los vídeos incorporando subtítulos dinámicos en pantalla utilizando apps como CapCut." }
+                ],
+                resources: [
+                    { label: "Vídeo Vertical (9:16)", desc: "El formato rey de Instagram Reels, TikTok y YouTube Shorts" },
+                    { label: "Regla de los 3 Segundos", desc: "El tiempo límite para enganchar al usuario móvil" }
+                ]
+            },
+            11: {
+                phase: "Fase 6: Consolidación",
+                title: "Semana 11: Entorno Legal y Ciberseguridad",
+                tip: "El RGPD es una garantía de confianza para tu cliente. Protege tu información más valiosa con copias de seguridad recurrentes y contraseñas seguras.",
+                tasks: [
+                    { id: "s11-t1", text: "Asegurar que los formularios web cumplen de forma estricta el RGPD (casillas de aceptación independientes)." },
+                    { id: "s11-t2", text: "Actualizar la política de contraseñas de las cuentas de negocio usando reglas mnemotécnicas." },
+                    { id: "s11-t3", text: "Configurar un sistema automático de copias de seguridad de datos de clientes en la nube." }
+                ],
+                resources: [
+                    { label: "RGPD en Pymes", desc: "Garantía de cumplimiento legal en protección de datos" },
+                    { label: "Seguridad Digital", desc: "Proteger el negocio frente a posibles ciberataques" }
+                ]
+            },
+            12: {
+                phase: "Fase 6: Consolidación",
+                title: "Semana 12: Medición de Rendimiento y NPS",
+                tip: "Lo que no se mide no se puede mejorar. Monitoriza tus KPIs de atracción y lanza una encuesta breve de satisfacción (NPS) para evaluar a tus promotores.",
+                tasks: [
+                    { id: "s12-t1", text: "Revisar los datos acumulados en tu panel de Google Analytics 4 (orígenes del tráfico, conversiones)." },
+                    { id: "s12-t2", text: "Lanzar tu primera encuesta de Net Promoter Score (NPS) para medir la lealtad y el boca a boca." },
+                    { id: "s12-t3", text: "Evaluar el grado de cumplimiento de los objetivos SMART planteados al inicio del plan." }
+                ],
+                resources: [
+                    { label: "Analítica Web (GA4)", desc: "Datos para conocer el origen y comportamiento del tráfico" },
+                    { label: "Net Promoter Score (NPS)", desc: "Indicador universal para medir la recomendación" }
+                ]
+            }
+        };
+
+        // Application State
+        let state = {
+            companyName: "",
+            companySector: "",
+            activeWeek: 1,
+            completedTasks: {}, // s1-t1: true/false
+            objectives: [],
+            quickWins: []
+        };
+
+        // --- CUSTOM TOAST SYSTEM ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `flex items-center gap-3 p-3.5 rounded-xl border shadow-lg text-xs font-semibold bg-white transition-all transform translate-y-2 opacity-0 duration-300 pointer-events-auto`;
+            
+            let iconColor = 'text-indigo-600';
+            let iconName = 'info';
+            let bgBorder = 'border-slate-100';
+
+            if (type === 'success') {
+                iconColor = 'text-emerald-500';
+                iconName = 'check-circle-2';
+                bgBorder = 'border-emerald-100 bg-emerald-50/50';
+            } else if (type === 'error') {
+                iconColor = 'text-rose-500';
+                iconName = 'alert-triangle';
+                bgBorder = 'border-rose-100 bg-rose-50/50';
+            } else if (type === 'share') {
+                iconColor = 'text-indigo-500';
+                iconName = 'share-2';
+                bgBorder = 'border-indigo-100 bg-indigo-50/50';
+            }
+
+            toast.innerHTML = `
+                <div class="${iconColor} shrink-0">
+                    <i data-lucide="${iconName}" class="w-5 h-5"></i>
+                </div>
+                <div class="text-slate-800 flex-grow leading-relaxed">${message}</div>
+                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            `;
+            
+            toast.className += ` ${bgBorder}`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            // Auto dismiss
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // --- CUSTOM DIALOG MODAL SYSTEM ---
+        let modalConfirmCallback = null;
+        let modalCancelCallback = null;
+
+        function showCustomModal({ title, subtitle, icon, iconBg, bodyHTML, buttons }) {
+            const modal = document.getElementById('custom-modal');
+            const card = document.getElementById('modal-card');
+            
+            // Set Header & Content
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-subtitle').innerText = subtitle || '';
+            document.getElementById('modal-body').innerHTML = bodyHTML;
+            
+            // Set Icon
+            const iconContainer = document.getElementById('modal-icon-container');
+            iconContainer.className = `p-2.5 rounded-xl shrink-0 ${iconBg || 'bg-slate-100 text-slate-700'}`;
+            iconContainer.innerHTML = `<i data-lucide="${icon || 'info'}" class="w-6 h-6"></i>`;
+            
+            // Build Buttons
+            const footer = document.getElementById('modal-footer');
+            footer.innerHTML = '';
+            
+            buttons.forEach(btn => {
+                const button = document.createElement('button');
+                button.className = btn.class || 'px-4 py-2 text-sm font-semibold rounded-xl transition-all';
+                button.innerText = btn.text;
+                button.onclick = () => {
+                    closeCustomModal();
+                    if (btn.action) btn.action();
+                };
+                footer.appendChild(button);
+            });
+
+            // Reveal Modal
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                card.classList.remove('scale-95');
+            }, 50);
+            
+            lucide.createIcons();
+        }
+
+        function closeCustomModal() {
+            const modal = document.getElementById('custom-modal');
+            const card = document.getElementById('modal-card');
+            
+            modal.classList.add('opacity-0');
+            card.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // --- URL DATA COMPRESSION / DECOMPRESSION (LINK SHARING) ---
+        function encodeState(stateObj) {
+            try {
+                const jsonStr = JSON.stringify(stateObj);
+                // Safe handling of Unicode/Spanish characters to Base64
+                return btoa(encodeURIComponent(jsonStr).replace(/%([0-9A-F]{2})/g, function(match, p1) {
+                    return String.fromCharCode('0x' + p1);
+                }));
+            } catch(e) {
+                console.error("No se pudo comprimir la configuración", e);
+                return null;
+            }
+        }
+
+        function decodeState(base64Str) {
+            try {
+                const jsonStr = decodeURIComponent(atob(base64Str).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonStr);
+            } catch (e) {
+                console.error("No se pudo descomprimir el enlace", e);
+                return null;
+            }
+        }
+
+        // Fallback robust copy to clipboard due to potential iframe security limits
+        function copyToClipboard(text) {
+            const tempInput = document.createElement("textarea");
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999); // For mobile devices
+            let success = false;
+            try {
+                success = document.execCommand("copy");
+            } catch (err) {
+                console.error("Fallback copy failed", err);
+            }
+            document.body.removeChild(tempInput);
+            return success;
+        }
+
+        // Generate Shareable Link
+        function generateShareLink() {
+            const encoded = encodeState(state);
+            if (!encoded) {
+                showToast("No se pudo generar el enlace. Comprueba los campos.", "error");
+                return;
+            }
+
+            // Create shareable link using URL hash to protect server routing
+            const shareUrl = `${window.location.origin}${window.location.pathname}#share=${encoded}`;
+            
+            const bodyHtml = `
+                <p class="text-xs text-slate-500 mb-3 leading-relaxed">Cualquier persona que abra este enlace cargará exactamente tu progreso, objetivos creados, checklist semanales y la configuración de tu empresa.</p>
+                <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 font-mono text-[11px] text-slate-600 select-all overflow-x-auto whitespace-nowrap">
+                    ${shareUrl}
+                </div>
+            `;
+
+            showCustomModal({
+                title: "Compartir Plan de Puesta en Marcha",
+                subtitle: "Generado a partir de los datos actuales",
+                icon: "share-2",
+                iconBg: "bg-emerald-50 text-emerald-600 border border-emerald-100",
+                bodyHTML: bodyHtml,
+                buttons: [
+                    {
+                        text: "Copiar Enlace",
+                        class: "bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition-all shadow-md shadow-indigo-600/15",
+                        action: () => {
+                            if (copyToClipboard(shareUrl)) {
+                                showToast("¡Enlace copiado al portapapeles! Listo para enviar.", "success");
+                            } else {
+                                showToast("No se pudo copiar de forma automática. Selecciónalo manualmente.", "error");
+                            }
+                        }
+                    },
+                    {
+                        text: "Cerrar",
+                        class: "bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs px-4 py-2.5 rounded-xl transition-all",
+                        action: closeCustomModal
+                    }
+                ]
+            });
+        }
+
+        // Initialize App on DOM Loaded
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            lucide.createIcons();
+            selectWeek(state.activeWeek);
+            renderQuickWins();
+            renderObjectives();
+            updateGlobalProgress();
+
+            // Check for Shared Data in Hash or Query String
+            checkAndLoadSharedLink();
+        });
+
+        // Check and prompt if URL contains shared state
+        function checkAndLoadSharedLink() {
+            let encodedData = null;
+            
+            // Check hash first (highly recommended for static deployments/local files)
+            if (window.location.hash && window.location.hash.startsWith('#share=')) {
+                encodedData = window.location.hash.replace('#share=', '');
+            } else {
+                // Check query string search parameter fallback
+                const urlParams = new URLSearchParams(window.location.search);
+                encodedData = urlParams.get('share');
+            }
+
+            if (encodedData) {
+                const sharedState = decodeState(encodedData);
+                if (sharedState) {
+                    const compName = sharedState.companyName || 'Sin Nombre';
+                    const compSector = sharedState.companySector || 'Sector Sin Especificar';
+
+                    const bodyHtml = `
+                        <p class="text-xs leading-relaxed text-slate-500 mb-2">Este plan contiene los siguientes datos:</p>
+                        <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3.5 mb-2 text-xs space-y-1.5">
+                            <p><strong class="text-indigo-950 font-bold">Empresa:</strong> ${compName}</p>
+                            <p><strong class="text-indigo-950 font-bold">Sector:</strong> ${compSector}</p>
+                            <p><strong class="text-indigo-950 font-bold">Objetivos Creados:</strong> ${sharedState.objectives ? sharedState.objectives.length : 0}</p>
+                            <p><strong class="text-indigo-950 font-bold">Acciones en Matriz:</strong> ${sharedState.quickWins ? sharedState.quickWins.length : 0}</p>
+                        </div>
+                        <p class="text-[10px] text-rose-500 font-semibold leading-relaxed italic"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 inline mr-1 -mt-0.5"></i> Cargar este plan sobrescribirá el progreso guardado actualmente en tu navegador.</p>
+                    `;
+
+                    showCustomModal({
+                        title: "¡Has Recibido un Plan Compartido!",
+                        subtitle: "Plan de Transformación Digital Importado",
+                        icon: "import",
+                        iconBg: "bg-indigo-50 text-indigo-600 border border-indigo-100",
+                        bodyHTML: bodyHtml,
+                        buttons: [
+                            {
+                                text: "Sí, Cargar Plan",
+                                class: "bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition-all shadow-md",
+                                action: () => {
+                                    state = sharedState;
+                                    saveState();
+                                    
+                                    // Populate Form fields
+                                    document.getElementById('comp-name').value = state.companyName || "";
+                                    document.getElementById('comp-sector').value = state.companySector || "";
+                                    
+                                    selectWeek(state.activeWeek || 1);
+                                    renderQuickWins();
+                                    renderObjectives();
+                                    updateGlobalProgress();
+                                    
+                                    // Remove URL Hash cleanly to prevent asking on every reload
+                                    history.replaceState(null, null, window.location.pathname);
+                                    
+                                    showToast(`¡Plan de ${compName} cargado con éxito!`, "success");
+                                }
+                            },
+                            {
+                                text: "Ignorar y Mantener el Mío",
+                                class: "bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs px-4 py-2.5 rounded-xl transition-all",
+                                action: () => {
+                                    // Clear hash cleanly
+                                    history.replaceState(null, null, window.location.pathname);
+                                    showToast("Plan compartido descartado. Mantienes tus datos actuales.", "info");
+                                }
+                            }
+                        ]
+                    });
+                } else {
+                    showToast("El enlace compartido está corrupto o es incompatible.", "error");
+                    history.replaceState(null, null, window.location.pathname);
+                }
+            }
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-600');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+            });
+            const activeBtn = document.getElementById(`btn-tab-${tabId}`);
+            activeBtn.classList.add('bg-indigo-50', 'text-indigo-600');
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+        }
+
+        // Selected Week Management
+        function selectWeek(weekNum) {
+            state.activeWeek = weekNum;
+            saveState();
+
+            // Highlight Active Button
+            document.querySelectorAll('.week-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'border-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-600/10');
+                btn.classList.add('bg-white', 'hover:bg-slate-50', 'text-slate-700');
+                
+                // Reset small texts
+                const span = btn.querySelector('span:last-child');
+                if (span) {
+                    span.classList.remove('text-indigo-100');
+                    span.classList.add('text-slate-400');
+                }
+            });
+
+            const activeBtn = document.getElementById(`btn-week-${weekNum}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-indigo-600', 'border-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-600/10');
+                activeBtn.classList.remove('bg-white', 'hover:bg-slate-50', 'text-slate-700');
+                
+                const span = activeBtn.querySelector('span:last-child');
+                if (span) {
+                    span.classList.remove('text-slate-400');
+                    span.classList.add('text-indigo-100');
+                }
+            }
+
+            // Update UI Elements
+            const weekData = weeklyData[weekNum];
+            document.getElementById('active-week-title').innerText = `Semana ${weekNum}`;
+            document.getElementById('active-phase-tag').innerText = weekData.phase;
+            document.getElementById('mentora-tip-text').innerText = `"${weekData.tip}"`;
+
+            // Render Checklist Tasks
+            const checklistContainer = document.getElementById('checklist-container');
+            checklistContainer.innerHTML = '';
+            
+            weekData.tasks.forEach(task => {
+                const isChecked = state.completedTasks[task.id] ? 'checked' : '';
+                const taskCard = document.createElement('div');
+                taskCard.className = `flex items-start gap-3 p-4 rounded-xl border transition-all ${isChecked ? 'bg-emerald-50/40 border-emerald-100' : 'bg-slate-50/50 border-slate-200/80 hover:bg-slate-50'}`;
+                taskCard.innerHTML = `
+                    <input type="checkbox" id="${task.id}" ${isChecked} onchange="toggleTask('${task.id}')" class="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500 mt-0.5 cursor-pointer">
+                    <label for="${task.id}" class="text-xs font-medium leading-relaxed cursor-pointer flex-grow ${isChecked ? 'text-slate-400 line-through' : 'text-slate-700'}">
+                        ${task.text}
+                    </label>
+                `;
+                checklistContainer.appendChild(taskCard);
+            });
+
+            // Render Active Resources
+            const resourcesContainer = document.getElementById('active-resources-container');
+            resourcesContainer.innerHTML = '';
+            weekData.resources.forEach(res => {
+                const div = document.createElement('div');
+                div.className = "bg-slate-50 rounded-xl p-3 border border-slate-100";
+                div.innerHTML = `
+                    <h5 class="text-xs font-bold text-slate-800">${res.label}</h5>
+                    <p class="text-[10px] text-slate-400 leading-tight mt-0.5">${res.desc}</p>
+                `;
+                resourcesContainer.appendChild(div);
+            });
+        }
+
+        // Toggle Task Complete State
+        function toggleTask(taskId) {
+            state.completedTasks[taskId] = document.getElementById(taskId).checked;
+            saveState();
+            selectWeek(state.activeWeek);
+            updateGlobalProgress();
+        }
+
+        // Update Global Progress Bar
+        function updateGlobalProgress() {
+            let totalTasks = 0;
+            let completed = 0;
+
+            Object.keys(weeklyData).forEach(w => {
+                weeklyData[w].tasks.forEach(t => {
+                    totalTasks++;
+                    if (state.completedTasks[t.id]) {
+                        completed++;
+                    }
+                });
+            });
+
+            const percent = totalTasks > 0 ? Math.round((completed / totalTasks) * 100) : 0;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-percentage').innerText = `${percent}% Completado`;
+        }
+
+        // Company Information Storage
+        function saveCompanyInfo() {
+            state.companyName = document.getElementById('comp-name').value;
+            state.companySector = document.getElementById('comp-sector').value;
+            saveState();
+        }
+
+        // Manage Quick-Wins Matrix
+        function addQuickWin() {
+            const text = document.getElementById('qw-text').value.trim();
+            const impact = document.getElementById('qw-impact').value;
+            const effort = document.getElementById('qw-effort').value;
+
+            if (!text) return;
+
+            const newItem = {
+                id: 'qw-' + Date.now(),
+                text: text,
+                impact: impact,
+                effort: effort
+            };
+
+            state.quickWins.push(newItem);
+            saveState();
+            renderQuickWins();
+
+            // Reset inputs
+            document.getElementById('qw-text').value = '';
+            showToast("Iniciativa añadida a la matriz con éxito.", "success");
+        }
+
+        function removeQuickWin(id) {
+            state.quickWins = state.quickWins.filter(item => item.id !== id);
+            saveState();
+            renderQuickWins();
+            showToast("Iniciativa eliminada.", "success");
+        }
+
+        function renderQuickWins() {
+            // Clear current structures
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`qw-quadrant-${i}`).innerHTML = '';
+            }
+
+            state.quickWins.forEach(item => {
+                let quadrant = 4; // default Descartar
+                if (item.impact === 'Alto' && item.effort === 'Bajo') quadrant = 1;
+                else if (item.impact === 'Alto' && item.effort === 'Alto') quadrant = 2;
+                else if (item.impact === 'Bajo' && item.effort === 'Bajo') quadrant = 3;
+
+                const li = document.createElement('li');
+                li.className = "flex justify-between items-center bg-white border border-slate-150 p-2.5 rounded-lg shadow-sm text-xs";
+                li.innerHTML = `
+                    <span class="font-medium text-slate-700">${item.text}</span>
+                    <button onclick="removeQuickWin('${item.id}')" class="text-slate-400 hover:text-rose-500 transition-all p-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                `;
+                document.getElementById(`qw-quadrant-${quadrant}`).appendChild(li);
+            });
+            lucide.createIcons();
+        }
+
+        // Manage Objectives & KPIs
+        function addObjective() {
+            const text = document.getElementById('obj-text').value.trim();
+            const kpi = document.getElementById('obj-kpi').value.trim();
+
+            if (!text || !kpi) return;
+
+            const newObj = {
+                id: 'obj-' + Date.now(),
+                text: text,
+                kpi: kpi
+            };
+
+            state.objectives.push(newObj);
+            saveState();
+            renderObjectives();
+
+            // Reset inputs
+            document.getElementById('obj-text').value = '';
+            document.getElementById('obj-kpi').value = '';
+            showToast("Nuevo objetivo SMART creado.", "success");
+        }
+
+        function removeObjective(id) {
+            state.objectives = state.objectives.filter(item => item.id !== id);
+            saveState();
+            renderObjectives();
+            showToast("Objetivo eliminado correctamente.", "success");
+        }
+
+        function renderObjectives() {
+            const container = document.getElementById('objectives-list-container');
+            container.innerHTML = '';
+
+            if (state.objectives.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 text-slate-400 bg-slate-50/50 border border-dashed border-slate-200 rounded-xl">
+                        <p class="text-xs font-semibold">No has definido ningún objetivo todavía.</p>
+                        <p class="text-[10px]">Usa el formulario superior para añadir tu primer objetivo SMART.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            state.objectives.forEach(obj => {
+                const card = document.createElement('div');
+                card.className = "bg-white border border-slate-200 p-4 rounded-xl flex justify-between items-start gap-4 shadow-sm";
+                card.innerHTML = `
+                    <div class="flex-grow space-y-2 text-xs">
+                        <div class="flex items-start gap-2">
+                            <span class="bg-indigo-100 text-indigo-700 text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0">OBJETIVO</span>
+                            <p class="font-semibold text-slate-800 leading-relaxed">${obj.text}</p>
+                        </div>
+                        <div class="flex items-start gap-2 border-t border-slate-100 pt-2 mt-2">
+                            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0">KPI</span>
+                            <p class="font-medium text-slate-500">${obj.kpi}</p>
+                        </div>
+                    </div>
+                    <button onclick="removeObjective('${obj.id}')" class="text-slate-400 hover:text-rose-500 transition-all p-1 shrink-0">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // Copy Prompt to Clipboard Helper
+        function copyPrompt(containerId) {
+            const copyText = document.getElementById(containerId).innerText;
+            if (copyToClipboard(copyText)) {
+                showToast("¡Prompt copiado con éxito! Ya puedes pegarlo en tu IA.", "success");
+            } else {
+                showToast("Selecciona el texto manualmente para copiarlo.", "error");
+            }
+        }
+
+        // Persistent State Control (Local Storage)
+        function saveState() {
+            localStorage.setItem('mentora_ptd_state', JSON.stringify(state));
+        }
+
+        function loadState() {
+            const stored = localStorage.getItem('mentora_ptd_state');
+            if (stored) {
+                try {
+                    state = JSON.parse(stored);
+                    // Populate Form fields
+                    document.getElementById('comp-name').value = state.companyName || "";
+                    document.getElementById('comp-sector').value = state.companySector || "";
+                } catch(e) {
+                    console.error("Error cargando el estado local guardado", e);
+                }
+            }
+        }
+
+        // Import and Export Management
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", `plan_puesta_en_marcha_ptd_${state.companyName || 'pyme'}.json`);
+            dlAnchorElem.click();
+            showToast("Copia de seguridad guardada en tu dispositivo.", "success");
+        }
+
+        function importDataClick() {
+            document.getElementById('importFile').click();
+        }
+
+        function importData(event) {
+            const input = event.target;
+            const reader = new FileReader();
+            reader.onload = function() {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (parsed && typeof parsed === 'object') {
+                        state = parsed;
+                        saveState();
+                        // Reload Interface
+                        document.getElementById('comp-name').value = state.companyName || "";
+                        document.getElementById('comp-sector').value = state.companySector || "";
+                        selectWeek(state.activeWeek || 1);
+                        renderQuickWins();
+                        renderObjectives();
+                        updateGlobalProgress();
+                        showToast("¡Datos de la copia cargados con éxito!", "success");
+                    }
+                } catch (e) {
+                    showCustomModal({
+                        title: "Error de Importación",
+                        subtitle: "Archivo de copia corrupto",
+                        icon: "alert-octagon",
+                        iconBg: "bg-rose-50 text-rose-600 border border-rose-100",
+                        bodyHTML: `<p class="text-xs text-slate-500 leading-relaxed">El archivo seleccionado no es un formato JSON compatible con el Plan de Puesta en Marcha PTD. Elige un archivo guardado anteriormente.</p>`,
+                        buttons: [{ text: "Entendido", class: "bg-slate-900 text-white font-semibold text-xs px-4 py-2 rounded-xl" }]
+                    });
+                }
+            };
+            if(input.files[0]) {
+                reader.readAsText(input.files[0]);
+            }
+        }
+    </script>
+</body>
+</html>
